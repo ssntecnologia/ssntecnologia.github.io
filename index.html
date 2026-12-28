@@ -455,27 +455,41 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
   background:linear-gradient(145deg,var(--navy-2),var(--navy));border-color:var(--navy);color:#fff;
   box-shadow:0 14px 30px rgba(8,42,102,.26);
 }
-.aviso-demo{
+/* seletor reforçado: sem ele, o margin de .projeto-txt>p zera o respiro
+   e o aviso encosta nos quadradinhos de aba */
+.projeto-txt>.aviso-demo{
   display:flex;gap:11px;font-size:.9rem;color:var(--muted);font-weight:600;
-  background:rgba(255,255,255,.75);border:1px dashed #b9cbe8;border-radius:15px;padding:14px 16px;margin-top:18px;
+  background:rgba(255,255,255,.75);border:1px dashed #b9cbe8;border-radius:15px;padding:14px 16px;margin:28px 0 0;
 }
 .aviso-demo svg{flex:0 0 auto;width:20px;height:20px;color:var(--blue);margin-top:1px}
-.tecnologias-projeto{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+/* balões das tecnologias do app: abaixo do celular demonstrativo,
+   centralizados na largura do aparelho, longe do aviso */
+.tecnologias-projeto{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+  width:100%;max-width:402px;margin:0;padding:0;list-style:none;
+}
 .tecnologias-projeto li{
   font-family:"JetBrains Mono",monospace;font-size:.74rem;font-weight:600;color:var(--navy);
-  background:#fff;border:1px solid var(--line);padding:7px 11px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);padding:7px 11px;border-radius:999px;white-space:nowrap;
 }
 
-/* aparelho */
-.celular-palco{position:relative;justify-self:center;perspective:1200px;padding:18px 6px}
+/* aparelho + balões embaixo, em coluna centralizada. A altura do celular
+   vive numa variável para os círculos decorativos continuarem centrados
+   no aparelho (e não no conjunto aparelho + balões) em qualquer tela. */
+.celular-palco{
+  --altura-celular:742px;
+  position:relative;justify-self:center;width:min(430px,100%);
+  display:flex;flex-direction:column;align-items:center;gap:28px;
+  perspective:1200px;padding:18px 6px 6px;
+}
 .celular-palco::before,.celular-palco::after{
   content:"";position:absolute;border:1.5px solid rgba(94,162,255,.32);border-radius:50%;
-  left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
+  left:50%;top:calc(18px + var(--altura-celular) / 2);transform:translate(-50%,-50%);pointer-events:none;
 }
 .celular-palco::before{width:min(520px,96vw);height:min(520px,96vw)}
 .celular-palco::after{width:min(660px,120vw);height:min(660px,120vw);border-color:rgba(94,162,255,.16)}
 .celular{
-  position:relative;width:min(378px,calc(100vw - 44px));height:742px;
+  position:relative;width:min(378px,calc(100vw - 44px));height:var(--altura-celular);
   background:#0a1730;border-radius:52px;padding:11px;
   box-shadow:0 42px 90px rgba(6,30,74,.34),0 14px 34px rgba(6,30,74,.24),inset 0 0 0 2px rgba(255,255,255,.14);
   transform-style:preserve-3d;will-change:transform;
@@ -882,7 +896,7 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
   .selo-flutuante.tempo-real{top:-15px;right:2px}
   .selo-flutuante.pwa{bottom:-15px;left:2px}
   .projeto-in{gap:34px}
-  .celular{height:716px}
+  .celular-palco{--altura-celular:716px;gap:26px}
   .entrada .btn{width:100%}
 }
 @media (max-width:560px){
@@ -899,8 +913,8 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
   .aba-explicacao{font-size:.7rem;border-radius:13px;min-height:62px}
   .aba-explicacao svg{width:19px;height:19px}
   .explicacao{padding:21px;min-height:0}
-  .celular-palco{padding-inline:0}
-  .celular{height:700px;border-radius:46px}
+  .celular-palco{padding-inline:0;--altura-celular:700px;gap:24px}
+  .celular{border-radius:46px}
   .tela-aparelho{border-radius:37px}
   .entrada{padding:29px 23px}
   .canal{padding:17px}
@@ -1183,13 +1197,9 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
           </button>
         </div>
 
-        <ul class="tecnologias-projeto" aria-label="Tecnologias do projeto">
-          <li>JavaScript</li><li>PWA instalável</li><li>Supabase / PostgreSQL</li><li>Tempo real</li><li>Celular + notebook</li>
-        </ul>
-
         <p class="aviso-demo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-          <span>As telas ao lado são uma <strong>demonstração navegável</strong>, com demandas fictícias criadas só para mostrar o funcionamento. Nenhum dado real é exibido.</span>
+          <span>As telas desta <strong>demonstração</strong> são <strong>navegáveis</strong>, com demandas fictícias criadas só para mostrar o funcionamento. Nenhum dado real é exibido.</span>
         </p>
       </div>
 
@@ -1478,6 +1488,10 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
             </nav>
           </div>
         </div>
+
+        <ul class="tecnologias-projeto" aria-label="Tecnologias do projeto">
+          <li>JavaScript</li><li>PWA instalável</li><li>Supabase / PostgreSQL</li><li>Tempo real</li><li>Celular + notebook</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -1830,13 +1844,13 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
       });
     });
 
-    /* inclinação leve do celular no notebook */
-    var palco = document.querySelector(".celular-palco");
+    /* inclinação leve do celular no notebook: só com o mouse sobre o
+       aparelho, não sobre os balões de tecnologia abaixo dele */
     var celular = document.getElementById("celular");
     var quadroAnimacao = null;
-    palco.addEventListener("pointermove", function(evento){
+    celular.addEventListener("pointermove", function(evento){
       if (evento.pointerType !== "mouse") return;
-      var caixa = palco.getBoundingClientRect();
+      var caixa = celular.getBoundingClientRect();
       var x = (evento.clientX - caixa.left) / caixa.width - 0.5;
       var y = (evento.clientY - caixa.top) / caixa.height - 0.5;
       if (quadroAnimacao) cancelAnimationFrame(quadroAnimacao);
@@ -1845,7 +1859,7 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
         celular.style.transform = "rotateY(" + (x * 5) + "deg) rotateX(" + (-y * 4) + "deg)";
       });
     });
-    palco.addEventListener("pointerleave", function(){
+    celular.addEventListener("pointerleave", function(){
       if (quadroAnimacao) cancelAnimationFrame(quadroAnimacao);
       celular.style.transition = "transform .55s cubic-bezier(.2,.8,.25,1)";
       celular.style.transform = "";
