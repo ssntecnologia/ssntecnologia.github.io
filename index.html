@@ -195,14 +195,20 @@ h1 .destaque{
 .selo-flutuante.tempo-real{top:-18px;right:6px}
 .selo-flutuante.pwa{bottom:-18px;left:-6px}
 
-/* tecnologias flutuando, sem barra: ícones direto sobre o fundo da página,
-   sem fundo, borda ou máscara desenhando um contêiner em volta deles.
-   O respiro vertical do trilho é maior que o brilho, para ele nunca ser
-   cortado reto em cima/embaixo (era isso que dava cara de barra transparente). */
+/* tecnologias numa seção escura: azul-marinho sólido da identidade SSN,
+   em contraste com o resto da página clara, com corte reto e limpo nas
+   bordas — sem degradê, sem fade, sem textura ou pontinhos no fundo.
+   Os ícones passam em plaquinhas claras, sem brilho nenhum e sem destaque
+   no centro: o brilho na cor da marca só aparece no ícone selecionado
+   (toque), e some quando a explicação fecha. O respiro vertical do trilho
+   acomoda esse brilho sem cortá-lo reto em cima/embaixo. Tudo aqui é fundo
+   estático — quem anima continua sendo só o transform do trilho. */
 .tecnologias{
-  position:relative;padding:8px 0 24px;
+  position:relative;padding:42px 0 48px;color:#eaf2ff;overflow:hidden;isolation:isolate;
   -webkit-tap-highlight-color:transparent;
+  background:var(--deep);
 }
+.tecnologias .faixa,.tecnologias .wrap{position:relative;z-index:1}
 .faixa{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;
   /* arrasto horizontal é da faixa; vertical continua rolando a página */
   touch-action:pan-y;cursor:grab;-webkit-touch-callout:none}
@@ -213,12 +219,13 @@ h1 .destaque{
 .tecnologias.faixa-js .faixa-trilho{animation:none;will-change:transform}
 .faixa-grupo{display:flex;align-items:flex-start}
 .tech{
-  --forca:0;--extra:0;--cor:#1769e0;--cor-rgb:23,105,224;--brilho:.55;
+  --extra:0;--cor:#1769e0;--cor-rgb:23,105,224;--brilho:.55;
   flex:0 0 78px;width:78px;
   display:flex;flex-direction:column;align-items:center;
   background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;
 }
-/* cor oficial de cada marca: é ela que acende a borda e o brilho do ícone */
+/* cor oficial de cada marca: é ela que acende a borda e o brilho do ícone
+   selecionado — durante o movimento, nenhuma cor aparece */
 .tech[data-tech="javascript"]{--cor:#F7DF1E;--cor-rgb:247,223,30;--brilho:.8}
 .tech[data-tech="html5"]{--cor:#E34F26;--cor-rgb:227,79,38}
 .tech[data-tech="css3"]{--cor:#1572B6;--cor-rgb:21,114,182}
@@ -236,38 +243,42 @@ h1 .destaque{
 .tech[data-tech="chatgpt"]{--cor:#10A37F;--cor-rgb:16,163,127}
 .tech[data-tech="gemini"]{--cor:#4796E3;--cor-rgb:71,150,227}
 .tech-flutua{display:block}
-/* plaquinha leve de propósito: sem filtro, sem transição reiniciando a cada
-   quadro e com uma sombra só — quem anima é o transform do trilho (GPU) e,
-   nos poucos ícones perto do centro, a força do brilho na cor da marca */
+/* plaquinha clara sobre o escuro (é ela que faz ícone preto, como GitHub,
+   Vercel e ChatGPT, continuar legível passando). Leve de propósito: uma
+   sombra só, tudo estático — quem anima é apenas o transform do trilho
+   (GPU), sem nenhum cálculo ou repintura por quadro. Brilho e cor da
+   marca só no ícone selecionado. */
 .tech-icone{
   width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
-  background:#fff;
-  /* borda discreta que vira a cor da marca ao passar pelo centro */
-  border:1px solid rgba(var(--cor-rgb),calc(.16 + var(--forca)*.84));
-  transform:scale(calc(1 + var(--forca)*.16 + var(--extra))) translateY(calc(var(--forca)*-2px));
-  box-shadow:0 6px 14px rgba(8,42,102,.08),
-    0 0 0 calc(var(--forca)*2px) rgba(var(--cor-rgb),calc(var(--forca)*.8)),
-    0 0 calc(var(--forca)*20px) rgba(var(--cor-rgb),calc(var(--forca)*var(--brilho)));
+  background:linear-gradient(160deg,#fff,#eef4ff);
+  border:1px solid rgba(255,255,255,.55);
+  transform:scale(calc(1 + var(--extra)));
+  box-shadow:0 8px 18px rgba(2,10,30,.35);
 }
 .tech-icone img{width:28px;height:28px;display:block;pointer-events:none}
 .tech:focus-visible{--extra:.07}
 .tech:active{--extra:.13}
 .tech:active .tech-icone{
   border-color:var(--cor);
-  box-shadow:0 0 0 2.5px rgba(var(--cor-rgb),.4),0 10px 20px rgba(8,42,102,.14),
-    0 0 24px rgba(var(--cor-rgb),min(.85,calc(var(--brilho) + .18)));
+  box-shadow:0 0 0 2.5px rgba(var(--cor-rgb),.45),0 12px 24px rgba(0,0,0,.4),
+    0 0 26px rgba(var(--cor-rgb),min(.9,calc(var(--brilho) + .22)));
+}
+/* arrastando, nem o ícone sob o dedo acende: brilho só ao selecionar */
+.faixa.arrastando .tech:not([aria-pressed="true"]){--extra:0}
+.faixa.arrastando .tech:not([aria-pressed="true"]):active .tech-icone{
+  border-color:rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(2,10,30,.35);
 }
 .tech:focus-visible{outline:none}
 .tech:focus-visible .tech-icone{
   border-color:var(--cor);
-  box-shadow:0 0 0 3px rgba(var(--cor-rgb),.45),0 8px 16px rgba(8,42,102,.12),
-    0 0 22px rgba(var(--cor-rgb),var(--brilho));
+  box-shadow:0 0 0 3px rgba(var(--cor-rgb),.5),0 10px 20px rgba(0,0,0,.4),
+    0 0 24px rgba(var(--cor-rgb),min(.9,calc(var(--brilho) + .15)));
 }
 .tech[aria-pressed="true"] .tech-icone{
   border-color:var(--cor);
   transform:scale(1.15) translateY(-6px);
-  box-shadow:0 0 0 2.5px rgba(var(--cor-rgb),.45),0 12px 22px rgba(8,42,102,.16),
-    0 0 26px rgba(var(--cor-rgb),min(.88,calc(var(--brilho) + .22)));
+  box-shadow:0 0 0 2.5px rgba(var(--cor-rgb),.5),0 14px 26px rgba(0,0,0,.42),
+    0 0 28px rgba(var(--cor-rgb),min(.92,calc(var(--brilho) + .26)));
 }
 @keyframes deslizar{to{transform:translateX(-50%)}}
 .faixa:focus-within .faixa-trilho,
@@ -275,8 +286,8 @@ h1 .destaque{
 /* hover só onde há mouse de verdade: no toque ele fica "grudado" e travaria a faixa */
 @media (hover:hover) and (pointer:fine){
   .faixa:hover .faixa-trilho{animation-play-state:paused}
+  /* passar o mouse só levanta de leve: brilho é só ao selecionar */
   .tech:hover{--extra:.07}
-  .tech:hover .tech-icone{border-color:var(--cor)}
   .tech[aria-pressed="true"]:hover{--extra:0}
 }
 /* fim do tempo de leitura (ou fechar): volta a passar sozinho, mesmo com o
@@ -284,46 +295,51 @@ h1 .destaque{
    A classe sai quando o mouse entra/sai da faixa, ao segurar ou ao tocar outro ícone. */
 .tecnologias.retomando .faixa .faixa-trilho{animation-play-state:running}
 
-/* cartão de detalhe da tecnologia tocada */
+/* cartão de detalhe da tecnologia tocada, adaptado ao fundo escuro:
+   superfície azul-marinho um tom acima da seção, texto claro com contraste
+   folgado e a plaquinha do ícone clara, igual às que passam */
 .tech-detalhe{
   --cor-rgb:23,105,224;
   position:relative;display:grid;grid-template-columns:54px 1fr;gap:6px 15px;align-items:center;
-  max-width:680px;margin:6px auto 0;background:rgba(255,255,255,.94);
-  border:1px solid var(--line);border-radius:20px;padding:16px 52px 16px 18px;
-  box-shadow:var(--shadow-sm);min-height:118px;
+  max-width:680px;margin:6px auto 0;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.045));
+  border:1px solid rgba(160,195,245,.24);border-radius:20px;padding:16px 52px 16px 18px;
+  box-shadow:0 24px 50px rgba(0,0,0,.28);min-height:118px;
 }
 .tech-detalhe-icone{
   grid-row:span 2;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;
-  background:linear-gradient(160deg,#fff,#e8f0fc);border:1px solid var(--line);
-  box-shadow:0 10px 22px rgba(8,42,102,.10);color:var(--blue);
+  background:linear-gradient(160deg,#fff,#e8f0fc);border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 10px 22px rgba(0,0,0,.35);color:var(--blue);
   transition:border-color .25s,box-shadow .25s;
 }
 /* com uma tecnologia aberta, o cartão acende na cor dela também */
 .tech-detalhe.com-tech .tech-detalhe-icone{
-  border-color:rgba(var(--cor-rgb),.55);
-  box-shadow:0 0 0 2px rgba(var(--cor-rgb),.28),0 12px 26px rgba(8,42,102,.12),
-    0 0 30px rgba(var(--cor-rgb),.38);
+  border-color:rgba(var(--cor-rgb),.7);
+  box-shadow:0 0 0 2px rgba(var(--cor-rgb),.35),0 12px 26px rgba(0,0,0,.35),
+    0 0 30px rgba(var(--cor-rgb),.45);
 }
 .tech-detalhe.com-tech .tech-tipo{
-  background:rgba(var(--cor-rgb),.12);border-color:rgba(var(--cor-rgb),.3);
-  color:color-mix(in srgb,rgb(var(--cor-rgb)) 52%,#10203c);
+  background:rgba(var(--cor-rgb),.18);border-color:rgba(var(--cor-rgb),.45);
+  /* cor da marca clareada rumo ao branco: legível sobre o escuro até nas
+     marcas escuras (Excel, GitHub, Vercel, Python) */
+  color:color-mix(in srgb,rgb(var(--cor-rgb)) 42%,#fff);
 }
 .tech-detalhe-icone img{width:33px;height:33px;display:block}
 .tech-detalhe-icone svg{width:25px;height:25px}
 .tech-detalhe-topo{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;min-width:0}
-.tech-detalhe-topo strong{color:var(--deep);font-size:1.06rem;letter-spacing:-.01em;line-height:1.2}
+.tech-detalhe-topo strong{color:#fff;font-size:1.06rem;letter-spacing:-.01em;line-height:1.2}
 .tech-tipo{
-  font-size:.72rem;font-weight:800;color:#0f5fc4;background:#e8f1fe;
-  border:1px solid #d2e3fb;padding:4px 9px;border-radius:999px;line-height:1.2;
+  font-size:.72rem;font-weight:800;color:#bcd8ff;background:rgba(94,162,255,.14);
+  border:1px solid rgba(140,185,250,.32);padding:4px 9px;border-radius:999px;line-height:1.2;
   transition:background .25s,border-color .25s,color .25s;
 }
-.tech-detalhe p{margin:0;color:var(--muted);font-weight:550;font-size:.95rem;line-height:1.45}
+.tech-detalhe p{margin:0;color:#c3d5f2;font-weight:550;font-size:.95rem;line-height:1.45}
 .tech-fechar{
   position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:12px;
-  border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;
-  display:grid;place-items:center;transition:color .18s,border-color .18s,transform .18s;
+  border:1px solid rgba(160,195,245,.28);background:rgba(255,255,255,.07);color:#c9dbf7;cursor:pointer;
+  display:grid;place-items:center;transition:color .18s,border-color .18s,background .18s,transform .18s;
 }
-.tech-fechar:hover{color:var(--navy);border-color:var(--sky);transform:rotate(90deg)}
+.tech-fechar:hover{color:#fff;border-color:rgba(160,195,245,.55);background:rgba(255,255,255,.14);transform:rotate(90deg)}
 .tech-fechar svg{width:17px;height:17px}
 .tech-fechar[hidden]{display:none}
 @media (max-width:700px){
@@ -331,7 +347,7 @@ h1 .destaque{
   .marca img{height:38px}
 }
 @media (max-width:560px){
-  .tecnologias{padding:6px 0 20px}
+  .tecnologias{padding:34px 0 40px}
   .tech{flex-basis:70px;width:70px}
   .tech-icone{width:42px;height:42px;border-radius:14px}
   .tech-icone img{width:26px;height:26px}
@@ -811,6 +827,15 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
 @media print{
   .topo{position:static}
   .revelar.pre{opacity:1;transform:none}
+  /* no papel o fundo escuro some: seção e cartão voltam ao claro legível */
+  .tecnologias{background:#fff;color:var(--ink);padding:18px 0}
+  .tech-icone{border-color:var(--line);box-shadow:none}
+  .tech-detalhe{background:#fff;border-color:var(--line);box-shadow:none}
+  .tech-detalhe-icone{border-color:var(--line);box-shadow:none}
+  .tech-detalhe-topo strong{color:var(--deep)}
+  .tech-detalhe p{color:var(--muted)}
+  .tech-tipo,.tech-detalhe.com-tech .tech-tipo{color:#0f5fc4;background:#e8f1fe;border-color:#d2e3fb}
+  .tech-fechar{display:none}
   .faixa-trilho{animation:none;transform:none!important;width:auto;flex-wrap:wrap;justify-content:center}
   .faixa-grupo{flex-wrap:wrap;justify-content:center;row-gap:12px}
   .faixa-grupo + .faixa-grupo{display:none}
@@ -968,7 +993,7 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
     </div>
   </div>
 
-  <!-- Tecnologias flutuando, sem barra -->
+  <!-- Tecnologias: seção escura, ícones claros passando sem brilho -->
   <section class="tecnologias" id="tecnologias" aria-label="Tecnologias utilizadas">
     <div class="faixa">
       <div class="faixa-trilho">
@@ -1817,7 +1842,7 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
     });
   }
 
-  /* ---------- tecnologias flutuando: brilho no centro + detalhe ao tocar ---------- */
+  /* ---------- tecnologias flutuando: detalhe (e brilho) só ao tocar ---------- */
   var secaoTech = document.getElementById("tecnologias");
   if (secaoTech) {
     var faixa = secaoTech.querySelector(".faixa");
@@ -1934,7 +1959,6 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
     var grupoFaixa = faixa.querySelector(".faixa-grupo");
     if (!reduzMovimento && trilho && grupoFaixa) {
       var larguraGrupo = grupoFaixa.offsetWidth || 1;
-      var larguraFaixa = faixa.clientWidth || 1;
       var velocidadeBase = -46; /* px/s: um pouco mais ágil que antes, ainda fácil de tocar */
       var velocidadeExtra = 0;                 /* inércia do arrasto, desacelera até zero */
       var posicao = 0;
@@ -2075,47 +2099,22 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
       });
       /* girar o celular / mudar a largura: mantém o ponto da volta, sem pulo */
       window.addEventListener("resize", function(){
-        larguraFaixa = faixa.clientWidth || larguraFaixa;
         var novaLargura = grupoFaixa.offsetWidth;
         if (novaLargura && novaLargura !== larguraGrupo) {
           posicao = posicao / larguraGrupo * novaLargura;
           larguraGrupo = novaLargura;
           aplicarPosicao();
         }
-        posicaoDoBrilho = null; /* força recalcular o brilho no próximo quadro */
       });
 
-      /* movimento + brilho na cor da marca no centro, no mesmo quadro.
-         Leve de propósito: nada de medir a tela a cada quadro (era isso que
-         pesava no celular). A posição de cada ícone é conhecida — ordem na
-         faixa × largura do item — então o brilho é só matemática sobre a
-         posição do trilho, e só os poucos ícones perto do centro mudam.
-         Parado (lendo o detalhe, segurando, mouse em cima), nem isso roda. */
+      /* movimento o mais leve possível: por quadro, só um transform no trilho.
+         Sem brilho durante a passagem — nada de cálculo por ícone, nada de
+         medir a tela, nada de repintura; o brilho na cor da marca é só do
+         ícone selecionado, via CSS. Fora da tela ou com a aba oculta, o
+         motor nem roda. */
       var faixaVisivel = true;
       var quadroFaixa = null;
       var ultimoQuadro = null;
-      var posicaoDoBrilho = null;
-      var forcas = [];
-      botoesTech.forEach(function(){ forcas.push(0); });
-      function atualizarBrilho(){
-        var porGrupo = botoesTech.length / 2;
-        var larguraItem = larguraGrupo / porGrupo;
-        var centro = larguraFaixa / 2;
-        var alcance = Math.min(190, Math.max(130, larguraFaixa * 0.16));
-        for (var i = 0; i < botoesTech.length; i++) {
-          var meio = posicao + (i % porGrupo) * larguraItem + larguraItem / 2
-            + (i >= porGrupo ? larguraGrupo : 0);
-          var distancia = Math.abs(meio - centro);
-          var forca = distancia >= alcance ? 0 : 1 - distancia / alcance;
-          forca = forca * forca * (3 - 2 * forca);
-          forca = Math.round(forca * 25) / 25; /* passos pequenos, sem repintar à toa */
-          if (forca !== forcas[i]) {
-            forcas[i] = forca;
-            botoesTech[i].style.setProperty("--forca", forca);
-          }
-        }
-        posicaoDoBrilho = posicao;
-      }
       function quadroMotor(agora){
         quadroFaixa = null;
         if (!faixaVisivel || document.hidden) { ultimoQuadro = null; return; }
@@ -2130,7 +2129,6 @@ h2{font-size:clamp(1.7rem,4.4vw,2.55rem);line-height:1.12;letter-spacing:-.03em;
             aplicarPosicao();
           }
         }
-        if (posicao !== posicaoDoBrilho) atualizarBrilho();
         quadroFaixa = requestAnimationFrame(quadroMotor);
       }
       function ligarMotor(){
